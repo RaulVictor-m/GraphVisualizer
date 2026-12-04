@@ -1,5 +1,8 @@
 #include <raylib.h>
 
+#define RAYGUI_IMPLEMENTATION
+#include <raygui.h>
+
 #include <stdio.h>
 #include <math.h>
 
@@ -68,11 +71,26 @@ void DrawGraph(const Graph g) {
 
 }
 
+bool showMessageBox = false;
+void DrawGui() {
+    // GuiSetStyle(DEFAULT, TEXT_SIZE, 50);
+    GuiSetIconScale(2);
+    if (GuiButton((Rectangle){ 24, 24, 50, 50 }, "#214#")) showMessageBox = true;
+    GuiSetIconScale(1);
+
+    if (showMessageBox)
+    {
+        int btnActive = -1;
+        GuiMessageBox((Rectangle){ 85, 70, 250, 100 },
+            "#191#Message Box", "Hi! This is a message!", "Nice;Cool", &btnActive);
+
+        if (btnActive >= 0) showMessageBox = false;
+    }
+}
+
 int main(void) {
     const int WIDTH = 800, HEIGHT = 500;
-    InitWindow(WIDTH, HEIGHT, "hello");
 
-    SetTargetFPS(60);
     int n, m; scanf("%d %d", &n, &m);
 
     Graph graph = init_graph(n);
@@ -83,22 +101,27 @@ int main(void) {
         ll_push_back(*al_at(graph.adj, b), a);
     }
 
+    InitWindow(WIDTH, HEIGHT, "hello");
+    SetTargetFPS(60);
+    SetWindowState(FLAG_WINDOW_RESIZABLE);
+
     circle_graph(graph, n*n);
 
     // Drawing
     Camera2D cam = {0};
-    cam.offset = (Vector2){GetRenderWidth()/2.0f, GetRenderHeight()/2.0f}; 
     cam.target.x = 0, cam.target.y = 0;
     cam.zoom = 1;
     while (!WindowShouldClose()) {
+        cam.offset = (Vector2){GetRenderWidth()/2.0f, GetRenderHeight()/2.0f}; 
         cam.zoom = expf(logf(cam.zoom) + ((float)GetMouseWheelMove()*0.1f));
         BeginDrawing();
-        BeginMode2D(cam);
-        
-        ClearBackground(RED);
-        DrawGraph(graph);
+            BeginMode2D(cam);
+                ClearBackground(RED);
+                DrawGraph(graph);
 
-        EndMode2D();
+            EndMode2D();
+
+            DrawGui();
         EndDrawing();
     }
     return 0;
