@@ -1,6 +1,4 @@
 #include <raylib.h>
-
-#define RAYGUI_IMPLEMENTATION
 #include <raygui.h>
 
 #include <stdio.h>
@@ -71,20 +69,56 @@ void DrawGraph(const Graph g) {
 
 }
 
-bool showMessageBox = false;
+bool g_drop_down = false;
+int drop_down(Rectangle rec, bool draw) {
+    int btnActive = -1;
+    if (draw) {
+        GuiDropdownBox(rec,
+        "Inserir Aresta\n"
+        "Mudar Numero de Vertices\n"
+        "Novo Grafo", 
+        &btnActive, true);
+    }
+
+    return btnActive;
+}
+
+int graph_resizer(Rectangle rec, bool draw) {
+    static int val;
+    GuiSpinner(rec, "novo valor", &val, 0, 10, true); 
+    printf("%d\n", val);
+    return -1;
+}
+
 void DrawGui() {
-    // GuiSetStyle(DEFAULT, TEXT_SIZE, 50);
     GuiSetIconScale(2);
-    if (GuiButton((Rectangle){ 24, 24, 50, 50 }, "#214#")) showMessageBox = true;
+    if (GuiButton((Rectangle){ 24, 24, 50, 50 }, "#214#")) 
+        g_drop_down = !g_drop_down;
     GuiSetIconScale(1);
 
-    if (showMessageBox)
+
+    static int sel = 0;
+    if (g_drop_down)
     {
         int btnActive = -1;
-        GuiMessageBox((Rectangle){ 85, 70, 250, 100 },
-            "#191#Message Box", "Hi! This is a message!", "Nice;Cool", &btnActive);
+        GuiDropdownBox((Rectangle){ 24, 74, 300, 40 },
+        "Inserir Aresta\n"
+        "Mudar Numero de Vertices\n"
+        "Novo Grafo", 
+        &btnActive, true);
 
-        if (btnActive >= 0) showMessageBox = false;
+        if (btnActive >= 0) {
+            g_drop_down = false, sel = btnActive;
+            printf("%d\n", btnActive);
+        }
+    } else {
+        static char buf[100] = {};
+        static int val = 0;
+        if (sel == 1) {
+                GuiSpinner((Rectangle){ 100, 100, 300, 40 }, buf, &val, 0, 10, true); 
+                printf("%d\n", val);
+        }
+        //GuiTextBox((Rectangle){ 100, 100, 300, 40 }, buf, 100, true);
     }
 }
 
@@ -104,6 +138,7 @@ int main(void) {
     InitWindow(WIDTH, HEIGHT, "hello");
     SetTargetFPS(60);
     SetWindowState(FLAG_WINDOW_RESIZABLE);
+    GuiSetStyle(DEFAULT, TEXT_SIZE, 20);
 
     circle_graph(graph, n*n);
 
@@ -111,6 +146,9 @@ int main(void) {
     Camera2D cam = {0};
     cam.target.x = 0, cam.target.y = 0;
     cam.zoom = 1;
+
+    bool menu = 0;
+    int dp_state = -1;
     while (!WindowShouldClose()) {
         cam.offset = (Vector2){GetRenderWidth()/2.0f, GetRenderHeight()/2.0f}; 
         cam.zoom = expf(logf(cam.zoom) + ((float)GetMouseWheelMove()*0.1f));
@@ -121,7 +159,29 @@ int main(void) {
 
             EndMode2D();
 
-            DrawGui();
+        // GUIIII
+            GuiSetIconScale(2);
+            if (GuiButton((Rectangle){ 24, 24, 50, 50 }, "#214#"))  menu = !menu;
+            GuiSetIconScale(1);
+
+            int dp_res = drop_down((Rectangle){ 24, 74, 300, 40 }, menu);
+            if (dp_state != -1 || dp_res != -1) {
+                menu = 0; // close drop down
+                if (dp_res != -1) dp_state = dp_res;
+
+                if (dp_state == 0) {
+                    int res = -1; // nova func
+                    if (res != -1) dp_state = -1;
+
+                } else if (dp_state == 1) {
+                    int res = graph_resizer((Rectangle){ 100, 100, 300, 40 }, true);
+                    if (res != -1) dp_state = -1;
+                    // mudar o grafo
+
+                }
+            }
+
+            // DrawGui();
         EndDrawing();
     }
     return 0;

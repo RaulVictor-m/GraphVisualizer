@@ -20,7 +20,7 @@ bin/test: test/test.c $(BUILD)/structs.a
 	mkdir -p bin
 	gcc $^ $(CFLAGS) -I$(STRUCT_DIR) -o bin/test
 
-app: src/main.c $(BUILD)/structs.a $(RAYLIB_DIR)/lib/libraylib.a
+app: src/main.c $(BUILD)/structs.a $(RAYLIB_DIR)/lib/libraylib.a $(RAYLIB_DIR)/lib/libraygui.a
 	mkdir -p bin
 	gcc $^ $(CFLAGS) -I$(STRUCT_DIR) -I$(RAYLIB_DIR)/include -lm -lX11 -o app
 
