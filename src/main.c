@@ -131,6 +131,30 @@ void spring_layout(const Graph g, float ideal_len) {
     free(disp_acc);
 }
 
+int reload(char* file_name, Graph* g) {
+    clear_graph(g);
+
+    //todo check correctness of the file
+    FILE* file = fopen(file_name, "r");
+    if (file == NULL) {
+        perror("Cannot open file");
+        return -1;
+    }
+
+    int n, m; fscanf(file, "%d %d", &n, &m);
+
+    *g = init_graph(n);
+
+    for (int i = 0; i < m; i++) {
+        int a, b; fscanf(file, "%d %d", &a, &b);
+        ll_push_back(*al_at(g->adj, a), b);
+        ll_push_back(*al_at(g->adj, b), a);
+    }
+
+    circle_graph(*g, fminf(150, fmaxf(n*n, 10)));
+    return 0;
+}
+
 void DrawGraph(const Graph g) {
     if (al_size(g.adj) == 0) return;
     ArrayListOf(Vector2) ps = g.ps;
@@ -171,30 +195,6 @@ int drop_down(Rectangle rec, bool draw) {
     }
 
     return btnActive;
-}
-
-int reload(char* file_name, Graph* g) {
-    clear_graph(g);
-
-    //todo check correctness of the file
-    FILE* file = fopen(file_name, "r");
-    if (file == NULL) {
-        perror("Cannot open file");
-        return -1;
-    }
-
-    int n, m; fscanf(file, "%d %d", &n, &m);
-
-    *g = init_graph(n);
-
-    for (int i = 0; i < m; i++) {
-        int a, b; fscanf(file, "%d %d", &a, &b);
-        ll_push_back(*al_at(g->adj, a), b);
-        ll_push_back(*al_at(g->adj, b), a);
-    }
-
-    circle_graph(*g, fminf(150, fmaxf(n*n, 10)));
-    return 0;
 }
 
 void camera_interaction(Camera2D *cam) {
