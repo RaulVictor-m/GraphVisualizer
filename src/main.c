@@ -150,7 +150,7 @@ void spring_layout(const Graph g, float ideal_len) {
 }
 
 int reload(char* file_name, Graph* g) {
-    clear_graph(g);
+
 
     //todo check correctness of the file
     FILE* file = fopen(file_name, "r");
@@ -159,16 +159,25 @@ int reload(char* file_name, Graph* g) {
         return -1;
     }
 
-    int n, m; fscanf(file, "%d %d", &n, &m);
+    int err;
+    int n, m; err = fscanf(file, "%d %d", &n, &m);
+    if (err == -1 || n > 100 || m > 10000) return -1;
 
-    *g = init_graph(n);
+    Graph graph = init_graph(n);
 
     for (int i = 0; i < m; i++) {
-        int a, b; fscanf(file, "%d %d", &a, &b);
-        ll_push_back(*al_at(g->adj, a), b);
-        ll_push_back(*al_at(g->adj, b), a);
+        int a, b; err = fscanf(file, "%d %d", &a, &b);
+        if (a >= n || b >= n || err == -1) {
+            clear_graph(&graph);
+            return -1;
+        }
+
+        ll_push_back(*al_at(graph.adj, a), b);
+        ll_push_back(*al_at(graph.adj, b), a);
     }
 
+    clear_graph(g);
+    *g = graph;
     circle_graph(*g, fminf(150, fmaxf(n*n, 10)));
     return 0;
 }
@@ -266,8 +275,12 @@ int main(void) {
                 if (dp_res != -1) dp_state = dp_res;
 
                 if (dp_state == 0) {
-                    reload(".in", &graph);
-                    dp_state = -1;
+                    static int res = 0;
+                    if (res == 1) WaitTime(0.125), res = 0;
+                    else if (reload(".in", &graph) == -1) ClearBackground(RED), res = 1;
+
+                    if (res == 0) dp_state = -1;
+
                 } else if (dp_state == 1) {
                     spring_layout(graph, fmaxf(al_size(graph.adj), 20));
                     dp_state = -1;
