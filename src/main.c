@@ -8,6 +8,7 @@
 #include "array_list.h"
 #include "stack.h"
 #include "linked_list.h"
+#include <time.h>
 
 typedef struct {
     ArrayListOf(LinkedListOf(int)) adj;
@@ -236,6 +237,7 @@ void camera_interaction(Camera2D *cam) {
 }
 
 int main(void) {
+    srand((unsigned int)time(NULL));
     const int WIDTH = 800, HEIGHT = 500;
 
     Graph graph = init_graph(0);
