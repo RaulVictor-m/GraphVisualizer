@@ -37,12 +37,22 @@ void circle_graph(const Graph g, float radius) {
     float slices = PI*2/al_size(g.adj);
     float degree = PI/2;
 
+    int* ps_i = malloc(al_size(ps)*sizeof(int));
+    for (int i = 0; i < al_size(ps); i++) ps_i[i] = i;
     for (int i = 0; i < al_size(ps); i++) {
-        Vector2 *p = al_at(ps, i);
+        int j = (rand()%(al_size(ps)-i))+i;
+        int tmp = ps_i[i];
+        ps_i[i] = ps_i[j];
+        ps_i[j] = tmp;
+    }
+
+    for (int i = 0; i < al_size(ps); i++) {
+        Vector2 *p = al_at(ps, ps_i[i]);
         p->x = cosf(degree)*(float)radius;
         p->y = sinf(degree)*(float)radius;
         degree+=slices;
     }
+    free(ps_i);
 }
 
 void spring_layout(const Graph g, float ideal_len) {
@@ -63,6 +73,7 @@ void spring_layout(const Graph g, float ideal_len) {
     const int steps = 1000;
     const float k_repel = 18000.0f;
     const float k_spring = 0.08f;
+    const float k_gravity = 0.05f;
 
     for (int iter = 0; iter < steps; iter++) {
         for (int i = 0; i < n; i++) {
@@ -110,6 +121,13 @@ void spring_layout(const Graph g, float ideal_len) {
                 disp_acc[j].x -= fx;
                 disp_acc[j].y -= fy;
             }
+        }
+
+        // center pull
+        for (int i = 0; i < n; i++) {
+            Vector2 *pi = al_at(g.ps, i);
+            disp_acc[i].x -= pi->x * k_gravity;
+            disp_acc[i].y -= pi->y * k_gravity;
         }
 
         float t = (float)iter / (float)(steps - 1);
