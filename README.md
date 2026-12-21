@@ -12,6 +12,8 @@ formatting it will just blink with a red color instead
 the graph should be supplied with a starting number of vertices
 then the number of edges, and then followed by the edges themselves in the form
 of two numbers: a, b meaning a is connect to b. 
+
+You can control the camera with the right mouse button and and zoom with the mouse wheel
 OBS: check the default .in supplied to better understand
 
 # Compilation
